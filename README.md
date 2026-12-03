@@ -4,7 +4,19 @@
 读取**其它区域（亚洲版 / 美版）**的 P5D DLC，并记录原理、验证方法和注意事项。
 
 > 实测结果：**成功**。
-> 日版卡带运行后可以直接加载放好的其它区域 DLC，无需改机内授权、无需替换 2GB 本体数据。
+> 日版卡带运行后可以直接加载放好的其它区域 DLC，无需伪造授权、无需替换 2GB 本体数据。
+
+## 小白怎么用
+
+1. 先看 [docs/00-glossary.md](docs/00-glossary.md)（名词解释，1 分钟看完）
+2. 然后照着 [docs/03-guide.md](docs/03-guide.md) 一步步做（约 10 分钟操作 + 传输时间）
+3. 遇到问题看 [docs/04-faq.md](docs/04-faq.md)
+
+一句话流程：
+
+```
+准备解密版 DLC → 用 USB/FTP 传到 ux0:/reAddcont/PCSG01030/ → 完全重启游戏
+```
 
 ## 结论速览
 
@@ -14,28 +26,23 @@
 4. 关键前提：**cpk 必须是解密状态**（文件头为 `CPK `），rePatch 才能在无对应授权的情况下直接读取。
 5. 重启游戏即可，DLC 出现在游戏内商店 / 内容菜单中。
 
-## 快速步骤
+## 目录结构
 
 ```
 ux0:/reAddcont/PCSG01030/            <- 日版 P5D 的 Title ID
 ├── ADDCONTDLCD00009/
 │   ├── DLCD00009.cpk                <- 必须是解密 CPK（文件头 43 50 4B 20）
-│   └── sce_sys/ (param.sfo 等，可选)
+│   └── sce_sys/ (param.sfo 等)
 ├── ADDCONTDLCD00010/
 ...
 ```
 
-1. 准备一份**已解密的 P5D 其它区域 DLC**（目录结构如上，文件夹名 `ADDCONTDLCDxxxxx`）。
-2. 用 `tools/check_dlc.py` 检查 cpk 是否都是明文 `CPK ` 头。
-3. 把 DLC 文件夹整体放进 `ux0:/reAddcont/PCSG01030/`。
-4. 完全重启游戏（卡带 PCSG01030），查看 DLC 服装 / 曲目是否出现。
-5. 如果同时想保留原来的区域（港版/美版）游戏可读，复制一份到对应 Title ID 目录即可（占双倍空间）。
-
 ## 文档
 
+- [docs/00-glossary.md](docs/00-glossary.md)：**名词解释（小白先看）**
 - [docs/01-principle.md](docs/01-principle.md)：rePatch DLC 重定向原理（源码级）
 - [docs/02-dlc-analysis.md](docs/02-dlc-analysis.md)：DLC 包结构、content id 与解密状态分析
-- [docs/03-guide.md](docs/03-guide.md)：完整操作步骤（FTP / USB 两种方式）
+- [docs/03-guide.md](docs/03-guide.md)：**完整操作步骤（USB / FTP，小白版）**
 - [docs/04-faq.md](docs/04-faq.md)：常见问题与排查
 - [tools/check_dlc.py](tools/check_dlc.py)：DLC 目录检查工具（CPK 文件头 + param.sfo 解析）
 

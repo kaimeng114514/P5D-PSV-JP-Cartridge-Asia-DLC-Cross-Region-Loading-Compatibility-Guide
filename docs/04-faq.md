@@ -1,38 +1,71 @@
-# 常见问题
+# 常见问题（小白排查版）
 
-## Q1：DLC 文件夹必须叫 ADDCONTDLCD00009 吗？能改吗？
+## 1. 游戏里完全看不到 DLC
 
-不能改。P5D 的 eboot 里写死了 `addcont0:/ADDCONT%s/%s.cpk`，
-rePatch 只负责把这个虚拟路径映射到 `ux0:/reAddcont/<Title ID>/`，
-所以文件夹名和 cpk 文件名必须与游戏请求的完全一致。
+按顺序检查，每检查一条就在 Vita 上确认：
 
-## Q2：需要装 NoNpDrm 或伪造授权吗？
+### ① 文件夹层级对不对？
 
-不需要。rePatch 的 DRM hook 只检查 `ux0:/reAddcont/<Title ID>/<adcont_id>`
-目录是否存在，存在即视为已授权。前提是 DLC 的 cpk 已经解密。
+正确：
 
-## Q3：为什么我的 DLC 放进去了但游戏里不显示？
+```
+ux0:/reAddcont/PCSG01030/ADDCONTDLCD00009/DLCD00009.cpk
+```
 
-按顺序排查：
+错误示例：
 
-1. 目录是不是放错层了：必须是 `ux0:/reAddcont/PCSG01030/ADDCONTDLCD00009/`，
-   不能是 `ux0:/reAddcont/PCSG01030/PCSH10109/ADDCONT...` 这种多套一层。
-2. cpk 是否解密（文件头 `CPK `）。
-3. 是否完全重启了游戏。
-4. `repatch_ex.skprx` 是否在 `ur0:/tai/config.txt` 的 `*KERNEL` 段加载，
-   并确认重启过机器。
-5. 其它区域 DLC 编号与日版不一致时，个别内容可能缺失或错位——
-   这是编号差异问题，不是解密问题。
+```
+ux0:/reAddcont/PCSG01030/PCSH10109/ADDCONTDLCD00009/...   ← 多套了一层
+ux0:/reAddcont/PCSH10109/ADDCONTDLCD00009/...             ← 文件夹名不是日版编号
+ux0:/addcont/PCSG01030/...                                ← 放错了目录（少了 re）
+```
 
-## Q4：装了 NoNpDrm 会不会冲突？
+### ② DLC 是不是加密的？
 
-不会。本方法走 reAddcont 路径；NoNpDrm 只影响授权/解密流程，
-两者可以共存。
+用本仓库工具检查：
 
-## Q5：DLC 数据放内存卡还是卡带？
+```
+python tools/check_dlc.py "DLC文件夹"
+```
 
-此方法是纯文件放到 `ux0:/reAddcont/`，与卡带无关，也不修改卡带。
+出现 `ENCRYPTED(...)` 的都不能用，需要解密版。
 
-## Q6：会修改存档或游戏本体吗？
+### ③ 游戏有没有完全重启？
 
-不会。删除 `ux0:/reAddcont/PCSG01030` 即完全恢复。
+按 PS 键 → 关闭程序 → 重新打开。只退回标题画面不算。
+
+### ④ 插件有没有装、有没有重启机器？
+
+VitaShell 看 `ur0:/tai/config.txt`，`*KERNEL` 段有没有 `repatch_ex.skprx`。
+添加/修改插件后必须**重启机器**才生效。
+
+### ⑤ 机器是不是 3.60 以上破解？rePatch 只支持 3.60–3.68 及部分更高版本。
+
+## 2. 需要装 NoNpDrm 吗？需要授权文件（.rif）吗？
+
+**不需要。** rePatch 插件只要看到 `ux0:/reAddcont/PCSG01030/ADDCONTxxx` 文件夹存在，
+就认为这个 DLC 已授权。前提是 cpk 已解密。
+
+## 3. 每次放 DLC 都要重新传 2.4 GB 吗？
+
+不用。以后只要文件夹已在内存卡上，游戏会自动读取，不需要再传。
+想换区域玩就把文件夹改名即可，秒完成。
+
+## 4. DLC 能放到卡带或电脑上吗？
+
+不行，必须在 `ux0:/reAddcont/`（内存卡）里。
+
+## 5. 部分 DLC 显示了，部分没显示 / 显示错乱
+
+不同区域版本的 DLC 编号可能不完全一致（比如日版第 30 号 DLC 和美版第 30 号内容不同）。
+这是编号差异，不是你的操作问题。可以逐个核对 param.sfo 里的 `TITLE` 标题，
+把对应内容放到游戏期望的编号文件夹里。
+
+## 6. 会不会坏存档 / 影响游戏？
+
+不会。本方法只在内存卡上增加/减少一个 `reAddcont` 文件夹，不修改游戏本体和存档。
+
+## 7. 我按教程放了，游戏却卡住/闪退
+
+先删除 `ux0:/reAddcont/PCSG01030` 恢复原状，确认游戏正常。
+如果只是个别 DLC 有问题，可以只删掉对应编号的文件夹再试。

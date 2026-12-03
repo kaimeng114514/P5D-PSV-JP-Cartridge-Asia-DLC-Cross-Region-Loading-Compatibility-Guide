@@ -1,78 +1,207 @@
-# 完整操作步骤
+# 完整操作步骤（小白版）
 
-## 前置条件
+> 本页假设你**完全没有逆向基础**。照着一步一步做即可。
+> 如果遇到看不懂的名词，先看 [00-glossary.md](00-glossary.md)。
 
-- HENkaku / taiHEN 环境
-- `ur0:/tai/config.txt` 的 `*KERNEL` 段中有 `repatch_ex.skprx`
-  （即 rePatch reLoaded，带 reAddcont 支持）
-- 日版卡带 PCSG01030 + 官方更新 1.03
-- 一份**已解密**的其它区域 P5D DLC 解包（59 个 `ADDCONTDLCDxxxxx` 文件夹）
+---
 
-## 步骤 A：检查 DLC 是否可用
+## 0. 开始前，先确认三件事
 
-在电脑上对 DLC 目录运行：
+在 Vita 上操作，跳过任何一条都不要继续：
 
-```
-python tools/check_dlc.py "<DLC目录>" 
-```
+### 0.1 确认机器是破解系统
 
-要求：
-- 所有 `DLCDxxxxx.cpk` 文件头为 `43 50 4B 20`
-- 每个 `ADDCONTDLCDxxxxx/` 里存在对应的 cpk
+打开 Vita 的文件管理器 **VitaShell**（没有就先装 HENkaku 破解和 VitaShell）。
+能打开 VitaShell，说明破解基本就绪。
 
-## 步骤 B：传输到 Vita
+### 0.2 确认装了 rePatch reLoaded 插件
 
-### 方式 1：USB（VitaShell）
-
-1. Vita 打开 VitaShell，按 Select 切到 USB 模式
-2. 电脑上把 DLC 文件夹整体复制到：
+在 VitaShell 里打开路径：
 
 ```
-<U盘>/reAddcont/PCSG01030/
+ur0:/tai/config.txt
 ```
 
-即最终结构：`ux0:/reAddcont/PCSG01030/ADDCONTDLCD00009/...`
-
-### 方式 2：FTP（VitaShell 的 FTP）
-
-1. Vita 打开 FTP，记下 IP:端口
-2. 电脑上传：
+用 VitaShell 的文本查看功能打开它，找 `*KERNEL` 这一段，里面应该有一行类似：
 
 ```
-ftp://<IP>:<端口>/ux0:/reAddcont/PCSG01030/
+ur0:tai/repatch_ex.skprx
 ```
 
-如果目标目录不存在，先在 `ux0:/reAddcont/` 下新建 `PCSG01030`。
-也可用 FTP 的 `RNFR/RNTO` 直接把已有的其它区域目录改名为 `PCSG01030`（瞬间完成）。
+- **有** → 继续
+- **没有** → 先安装 rePatch reLoaded 插件（网上搜「PSV rePatch reLoaded 安装」，装完在 `config.txt` 的 `*KERNEL` 段加这一行，然后重启机器）
 
-## 步骤 C：验证
+### 0.3 确认游戏是日版卡带 PCSG01030
+
+本教程针对日版卡带。游戏图标界面进入游戏后，游戏的 Title ID 是 **PCSG01030**
+（如果你装了 VitaShell，可以在 `gro0:/app/PCSG01030` 看到卡带内容）。
+
+---
+
+## 1. 准备 DLC 文件（在电脑上）
+
+你需要一份**已解密的 P5D DLC**（其它区域版本，比如亚洲版/美版）。
+它应该是一个文件夹，里面有类似这样的东西：
+
+```
+PCSG01030 或 PCSH10109 或 PCSE01275 ...（名字无所谓）
+├── ADDCONTDLCD00009
+│   ├── DLCD00009.cpk
+│   └── sce_sys
+│       ├── param.sfo
+│       ├── keystone
+│       └── clearsign
+├── ADDCONTDLCD00010
+...
+```
+
+### 1.1 检查 DLC 是否解密（重要！）
+
+**没解密的 DLC 放进去也不会显示。**
+
+方法一（推荐，用本仓库工具）：
+
+把本仓库下载到电脑，打开命令行（Win+R 输入 `cmd` 回车），执行：
+
+```
+python tools/check_dlc.py "你的DLC文件夹路径"
+```
+
+如果输出里每一行都是 `OK`，最后显示「异常 0」→ 没问题，继续下一步。
+如果出现 `ENCRYPTED(...)` → 这份 DLC 是加密的，**不能用**，需要先找解密版。
+
+方法二（手动看一个文件）：
+
+用十六进制查看器打开任意一个 `DLCDxxxxx.cpk`，看最开头 4 个字节：
+
+- `43 50 4B 20`（也就是英文文字 `CPK `）→ 解密 OK
+- 其它乱码数字 → 加密，不能用
+
+---
+
+## 2. 把 DLC 传到 Vita（两种方式，二选一）
+
+### 方式 A：USB 连线（推荐小白，最直观）
+
+**Vita 这边：**
+
+1. 打开 VitaShell
+2. 按 **Select** 键（有的机型是 Start 菜单里选），切换到 **USB 模式**
+3. 用数据线把 Vita 连到电脑
+4. 电脑上会多出一个盘符（例如 **F:**），这就是 Vita 的内存卡
+
+**电脑这边：**
+
+5. 打开这个盘符（例如 `F:\`），你会看到 `app`、`data`、`tai` 等文件夹
+6. 进入 `reAddcont` 文件夹（如果没有，就新建一个名为 `reAddcont` 的文件夹）
+7. 如果里面没有 `PCSG01030` 文件夹，就**新建**一个，名字必须是 `PCSG01030`
+8. 把第 1 步准备好的 **59 个 `ADDCONT...` 文件夹**（注意：是文件夹里面的这些文件夹，不是外面那层母文件夹）整体复制进：
+
+```
+F:\reAddcont\PCSG01030\
+```
+
+最终结构必须是：
+
+```
+F:\reAddcont\PCSG01030\ADDCONTDLCD00009\DLCD00009.cpk
+F:\reAddcont\PCSG01030\ADDCONTDLCD00010\DLCD00010.cpk
+...
+```
+
+> 常见错误：把母文件夹整个复制过去，变成
+> `F:\reAddcont\PCSG01030\PCSH10109\ADDCONTDLCD00009\...`（多了一层）→ 游戏读不到！
+> 正确做法是让 `ADDCONTDLCD00009` 直接位于 `PCSG01030` 下面。
+
+**传完后：**
+
+9. 在电脑上右键「安全弹出」该盘符（或在 VitaShell 里按提示断开 USB）
+10. 回到 VitaShell，退出 USB 模式
+
+### 方式 B：FTP 无线传输（不用数据线）
+
+**Vita 这边：**
+
+1. 打开 VitaShell，选「FTP」启动服务
+2. 屏幕上会显示一个地址，例如 `192.168.1.100:1337`（记下来）
+
+**电脑这边（推荐用 FileZilla 或 Windows 资源管理器）：**
+
+3. 打开「此电脑 / 资源管理器」，在地址栏输入（把地址换成你的）：
+
+```
+ftp://192.168.1.100:1337/
+```
+
+4. 回车后会看到 Vita 的根目录（有 `ux0:`、`ur0:` 等）
+5. 依次进入 `ux0:` → `reAddcont`（没有就新建）
+6. 在里面新建（或进入）`PCSG01030` 文件夹
+7. 把第 1 步里的 59 个 `ADDCONT...` 文件夹复制进去
+
+> 如果已经有其它区域的 DLC 文件夹（例如 `PCSH10109`），可以按 FTP 工具的
+> 「重命名」把它直接改名为 `PCSG01030`，比重新传 2.4GB 快得多。
+
+---
+
+## 3. 检查放对了没有
+
+在 Vita 上打开 VitaShell，进入：
 
 ```
 ux0:/reAddcont/PCSG01030/
-├── ADDCONTDLCD00009/
-├── ADDCONTDLCD00010/
-... （共 59 个）
 ```
 
-每个文件夹里有对应 `DLCDxxxxx.cpk`。
+应该能看到很多 `ADDCONTDLCDxxxxx` 文件夹（P5D 全套是 59 个）。
+随便进入一个，比如 `ADDCONTDLCD00009`，里面应该有 `DLCD00009.cpk` 和 `sce_sys` 文件夹。
 
-## 步骤 D：运行游戏
+- 结构正确 → 下一步
+- 看不到 → 回到第 2 步检查是不是多套了一层，或者放到了错误位置
 
-1. 完全退出并重启游戏（不要只回标题画面）
-2. 进入 DLC 相关菜单（商店 / 服装 / 曲目），确认内容出现
+---
 
-## 回退
+## 4. 启动游戏验证
 
-- 想恢复原区域：把 `ux0:/reAddcont/PCSG01030` 改回原目录名即可。
-- 删除该目录也不会影响游戏本体和存档。
+1. 在 Vita 主界面，把 P5D **完全关闭**（按 PS 键 → 关闭程序，不是只回标题画面）
+2. 重新启动游戏
+3. 进入 DLC 相关菜单（游戏内商店/服装/曲目等）
+4. 看 DLC 内容是否出现
 
-## 双区域共存
+出现 → **成功！**
+不出现 → 看 [04-faq.md](04-faq.md) 的排查步骤。
 
-如果同一台机器上还要让其它区域版本读取同一批 DLC：
+---
+
+## 5. 如何回退（不想要了）
+
+- 把 `ux0:/reAddcont/PCSG01030` 文件夹改回原来的名字（例如 `PCSH10109`），
+  或者直接删除这个文件夹。
+- 删除不影响游戏本体和存档，随时可以恢复。
+
+## 6. 想同时保留原区域游戏的 DLC
+
+如果你既想日版卡带能用，也想原来的港版/美版游戏能用，就放两份：
 
 ```
-ux0:/reAddcont/PCSG01030/   <- 日版卡带用（复制一份）
-ux0:/reAddcont/PCSH10109/   <- 亚洲版用（原目录）
+ux0:/reAddcont/PCSG01030/    <- 日版卡带用（复制一份）
+ux0:/reAddcont/PCSH10109/    <- 原来区域游戏用
 ```
 
-代价是 DLC 数据占两份空间（约 2.4 GB × 2）。
+缺点：DLC 约 2.4GB，会占双倍空间。
+
+---
+
+## 附：每一步的画面应该长什么样（文字示意）
+
+```
+VitaShell 文件列表（第 3 步检查时应该看到）：
+  ux0:/reAddcont/
+      PCSG01030/
+          ADDCONTDLCD00009/
+              DLCD00009.cpk
+              sce_sys/
+          ADDCONTDLCD00010/
+              DLCD00010.cpk
+              ...
+```
+
+如果看到的层级多了或少了一层，就是放错了。
